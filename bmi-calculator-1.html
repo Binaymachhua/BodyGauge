@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>BodyGauge — BMI &amp; Body Metrics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF3F0;
+    --surface:#FFFFFF;
+    --ink:#17302A;
+    --ink-soft:#54695F;
+    --accent:#2F6F5E;
+    --accent-dark:#1F4E42;
+    --accent-2:#E1663F;
+    --line:#DCE6DF;
+    --under:#4C86B8;
+    --normal:#2F8F6B;
+    --over:#DDA23A;
+    --obese:#C85A42;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    background-image:
+      repeating-linear-gradient(90deg, rgba(23,48,42,0.035) 0 1px, transparent 1px 40px);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:38px 18px 26px;
+    text-align:center;
+  }
+  .brand{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent-dark);
+    background:rgba(47,111,94,0.08);
+    border:1px solid rgba(47,111,94,0.18);
+    padding:6px 12px;border-radius:100px;
+    margin-bottom:18px;
+  }
+  .brand::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent-2);}
+  h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(34px,9vw,44px);
+    line-height:1.05;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    color:var(--ink-soft);
+    font-size:15.5px;
+    line-height:1.5;
+    max-width:38ch;
+    margin:0 auto;
+  }
+
+  .readout{
+    margin:26px auto 0;
+    max-width:280px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    position:relative;
+  }
+  .readout .tab{
+    position:absolute;top:-11px;left:20px;
+    background:var(--ink);color:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    padding:4px 10px;border-radius:6px;
+  }
+  .readout .num{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:56px;
+    line-height:1;
+    color:var(--ink);
+  }
+  .readout .num span{font-size:20px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .readout .cat{
+    display:inline-block;margin-top:8px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;font-weight:600;letter-spacing:.04em;
+    padding:4px 10px;border-radius:100px;
+    background:rgba(23,48,42,0.06);
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    margin-top:16px;
+  }
+  .card h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+    margin:0 0 4px;
+  }
+  .card .sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 18px;}
+
+  .segmented{
+    display:flex;background:var(--bg);border:1px solid var(--line);
+    border-radius:12px;padding:3px;gap:3px;margin-bottom:16px;
+  }
+  .segmented button{
+    flex:1;border:none;background:transparent;
+    font-family:'Manrope',sans-serif;font-weight:700;font-size:13.5px;
+    color:var(--ink-soft);padding:9px 6px;border-radius:9px;cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .segmented button.active{background:var(--ink);color:#fff;}
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;font-size:12.5px;font-weight:700;color:var(--ink-soft);
+    margin-bottom:6px;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;
+    text-transform:uppercase;
+  }
+  .field-row{display:flex;gap:10px;}
+  .field-row .field{flex:1;}
+  input[type=number]{
+    width:100%;
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 12px;
+    font-size:16px;
+    font-family:'Manrope',sans-serif;
+    font-weight:600;
+    color:var(--ink);
+    -moz-appearance:textfield;
+  }
+  input[type=number]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent;}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+  select{
+    width:100%;background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:12px;font-size:15px;font-weight:600;
+    font-family:'Manrope',sans-serif;color:var(--ink);
+  }
+  select:focus{outline:2px solid var(--accent);outline-offset:1px;}
+
+  details.advanced{margin-top:6px;border-top:1px dashed var(--line);padding-top:14px;}
+  details.advanced summary{
+    cursor:pointer;list-style:none;font-weight:700;font-size:13.5px;
+    color:var(--accent-dark);font-family:'IBM Plex Mono',monospace;
+    text-transform:uppercase;letter-spacing:.04em;
+    display:flex;align-items:center;gap:6px;
+  }
+  details.advanced summary::marker{display:none;content:"";}
+  details.advanced summary::-webkit-details-marker{display:none;}
+  details.advanced summary::before{content:"+";font-size:16px;color:var(--accent-2);}
+  details.advanced[open] summary::before{content:"–";}
+  details.advanced .hint{color:var(--ink-soft);font-size:12.5px;margin:8px 0 14px;line-height:1.5;}
+
+  .btn-primary{
+    width:100%;border:none;border-radius:12px;
+    background:var(--accent);color:#fff;
+    font-family:'Manrope',sans-serif;font-weight:800;font-size:15.5px;
+    padding:15px;cursor:pointer;margin-top:6px;
+    transition:transform .08s ease, background .15s;
+  }
+  .btn-primary:active{transform:scale(0.98);background:var(--accent-dark);}
+
+  /* ---------- GAUGE (signature element) ---------- */
+  .gauge-wrap{margin-top:6px;}
+  .gauge{
+    position:relative;height:64px;margin:20px 0 6px;
+  }
+  .gauge .bands{
+    position:absolute;left:0;right:0;top:26px;height:14px;
+    border-radius:7px;overflow:hidden;
+    display:flex;border:1px solid rgba(23,48,42,0.15);
+  }
+  .gauge .bands div{height:100%;}
+  .gauge .ticks{
+    position:absolute;left:0;right:0;top:0;height:24px;
+    background-image:repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(100%/25));
+    opacity:.18;
+  }
+  .gauge .labels{
+    position:absolute;left:0;right:0;top:44px;height:16px;
+  }
+  .gauge .labels span{
+    position:absolute;transform:translateX(-50%);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+  }
+  .gauge .pin{
+    position:absolute;top:-4px;width:2px;height:34px;background:var(--ink);
+    transition:left .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .gauge .pin::after{
+    content:"";position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
+    border-top:7px solid var(--ink);
+  }
+  .gauge .pin .pin-val{
+    position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:11px;
+    background:var(--ink);color:#fff;padding:2px 6px;border-radius:5px;white-space:nowrap;
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px;}
+  .legend .item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .legend .dot{width:8px;height:8px;border-radius:50%;}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+  .stat{
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  }
+  .stat .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--ink-soft);margin-bottom:4px;}
+  .stat .value{font-family:'Fraunces',serif;font-weight:600;font-size:19px;}
+  .stat .value small{font-family:'Manrope',sans-serif;font-size:12px;font-weight:600;color:var(--ink-soft);}
+
+  .cal-table{margin-top:14px;border-top:1px solid var(--line);}
+  .cal-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px;
+  }
+  .cal-row .name{font-weight:700;}
+  .cal-row .name small{display:block;font-weight:500;color:var(--ink-soft);font-size:11.5px;}
+  .cal-row .kcal{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+
+  .tip{
+    margin-top:16px;background:rgba(47,111,94,0.07);border:1px solid rgba(47,111,94,0.18);
+    border-radius:12px;padding:13px 14px;font-size:13.5px;line-height:1.55;color:var(--accent-dark);
+  }
+
+  /* ---------- HISTORY ---------- */
+  .hist-row{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 4px;border-bottom:1px solid var(--line);
+  }
+  .hist-row:last-child{border-bottom:none;}
+  .hist-row .d{font-size:12.5px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;}
+  .hist-row .v{font-weight:700;font-family:'Fraunces',serif;font-size:16px;}
+  .hist-row .badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;margin-left:8px;}
+  .hist-row button{
+    border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:16px;padding:4px 6px;
+  }
+  .empty{color:var(--ink-soft);font-size:13.5px;text-align:center;padding:18px 0;}
+  .clear-link{
+    display:block;text-align:center;margin-top:12px;background:none;border:none;
+    color:var(--accent-2);font-weight:700;font-size:12.5px;cursor:pointer;font-family:'IBM Plex Mono',monospace;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+
+  footer{text-align:center;color:var(--ink-soft);font-size:11.5px;padding:28px 24px 10px;line-height:1.6;}
+
+  .hidden{display:none !important;}
+
+  @media (prefers-reduced-motion: reduce){
+    .gauge .pin{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="hero">
+    <span class="brand">BodyGauge · Body Metrics</span>
+    <h1>Measure what<br>your body carries.</h1>
+    <p>BMI, healthy range, calorie needs and body composition — read like a tape measure, not a medical chart.</p>
+
+    <div class="readout">
+      <span class="tab">Current reading</span>
+      <div class="num" id="bmiNum">--<span> kg/m²</span></div>
+      <div class="cat" id="bmiCatBadge" style="background:rgba(23,48,42,0.06);color:var(--ink-soft);">Enter your details below</div>
+    </div>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <h2>Your measurements</h2>
+    <p class="sub">Used only in this session to calculate your results.</p>
+
+    <div class="segmented" id="unitToggle">
+      <button class="active" data-unit="metric">Metric (cm / kg)</button>
+      <button data-unit="imperial">Imperial (ft·in / lb)</button>
+    </div>
+
+    <div class="segmented" id="genderToggle">
+      <button class="active" data-gender="female">Female</button>
+      <button data-gender="male">Male</button>
+    </div>
+
+    <!-- Metric height/weight -->
+    <div id="metricFields">
+      <div class="field-row">
+        <div class="field">
+          <label for="heightCm">Height (cm)</label>
+          <input type="number" id="heightCm" placeholder="165" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="weightKg">Weight (kg)</label>
+          <input type="number" id="weightKg" placeholder="60" inputmode="decimal">
+        </div>
+      </div>
+    </div>
+
+    <!-- Imperial height/weight -->
+    <div id="imperialFields" class="hidden">
+      <div class="field-row">
+        <div class="field">
+          <label for="heightFt">Height (ft)</label>
+          <input type="number" id="heightFt" placeholder="5" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label for="heightIn">Height (in)</label>
+          <input type="number" id="heightIn" placeholder="5" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label for="weightLb">Weight (lb)</label>
+        <input type="number" id="weightLb" placeholder="132" inputmode="decimal">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="age">Age (years)</label>
+      <input type="number" id="age" placeholder="28" inputmode="numeric">
+    </div>
+
+    <details class="advanced" id="advancedPanel">
+      <summary>Advanced metrics (optional)</summary>
+      <p class="hint">Add activity level to estimate daily calorie needs, and waist / neck (+ hip for women) to estimate body fat %.</p>
+
+      <div class="field">
+        <label for="activity">Activity level</label>
+        <select id="activity">
+          <option value="1.2">Sedentary — little to no exercise</option>
+          <option value="1.375">Light — exercise 1–3 days/week</option>
+          <option value="1.55" selected>Moderate — exercise 3–5 days/week</option>
+          <option value="1.725">Active — exercise 6–7 days/week</option>
+          <option value="1.9">Very active — hard daily training</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label id="waistLabel" for="waist">Waist (cm)</label>
+          <input type="number" id="waist" placeholder="76" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label id="neckLabel" for="neck">Neck (cm)</label>
+          <input type="number" id="neck" placeholder="33" inputmode="decimal">
+        </div>
+      </div>
+      <div class="field" id="hipField">
+        <label id="hipLabel" for="hip">Hip (cm) — for female estimate</label>
+        <input type="number" id="hip" placeholder="97" inputmode="decimal">
+      </div>
+    </details>
+
+    <button class="btn-primary" id="calcBtn">Measure me</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card hidden" id="resultsCard">
+    <h2>Where you land</h2>
+    <p class="sub">On the standard adult BMI scale.</p>
+
+    <div class="gauge-wrap">
+      <div class="gauge" id="gauge">
+        <div class="ticks"></div>
+        <div class="bands">
+          <div style="width:14%;background:var(--under);"></div>
+          <div style="width:26%;background:var(--normal);"></div>
+          <div style="width:20%;background:var(--over);"></div>
+          <div style="width:40%;background:var(--obese);"></div>
+        </div>
+        <div class="labels" id="gaugeLabels"></div>
+        <div class="pin" id="gaugePin"><span class="pin-val" id="gaugePinVal">—</span></div>
+      </div>
+      <div class="legend">
+        <div class="item"><span class="dot" style="background:var(--under);"></span>Underweight &lt;18.5</div>
+        <div class="item"><span class="dot" style="background:var(--normal);"></span>Normal 18.5–24.9</div>
+        <div class="item"><span class="dot" style="background:var(--over);"></span>Overweight 25–29.9</div>
+        <div class="item"><span class="dot" style="background:var(--obese);"></span>Obese 30+</div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="label">Healthy weight range</div>
+        <div class="value" id="healthyRange">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">BMR (resting)</div>
+        <div class="value" id="bmrVal">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">TDEE (maintenance)</div>
+        <div class="value" id="tdeeVal">—</div>
+      </div>
+      <div class="stat">
+        <div class="label">Body fat estimate</div>
+        <div class="value" id="bodyFatVal">—</div>
+      </div>
+    </div>
+
+    <div class="cal-table" id="calTable"></div>
+
+    <div class="tip" id="tipBox">—</div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2>Your history</h2>
+    <p class="sub">Saved automatically on this device, most recent first.</p>
+    <svg id="sparkline" width="100%" height="60" viewBox="0 0 300 60" preserveAspectRatio="none" style="display:block;margin-bottom:6px;"></svg>
+    <div id="historyList"><div class="empty">No readings yet — calculate your BMI to start tracking.</div></div>
+    <button class="clear-link hidden" id="clearHistBtn">Clear history</button>
+  </div>
+
+  <footer>
+    BodyGauge estimates BMI, BMR, TDEE and body-fat % using standard population formulas (WHO / Mifflin–St Jeor / US Navy method). These are general estimates, not medical advice — for diagnosis or a personal health plan, talk to a clinician.
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  let unit = 'metric';
+  let gender = 'female';
+  let history = [];
+
+  const $ = id => document.getElementById(id);
+
+  // ---------- Unit / gender toggles ----------
+  $('unitToggle').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    unit = btn.dataset.unit;
+    [...$('unitToggle').children].forEach(b=>b.classList.toggle('active', b===btn));
+    $('metricFields').classList.toggle('hidden', unit!=='metric');
+    $('imperialFields').classList.toggle('hidden', unit!=='imperial');
+    const cm = unit==='metric';
+    $('waistLabel').textContent = cm ? 'Waist (cm)' : 'Waist (in)';
+    $('neckLabel').textContent = cm ? 'Neck (cm)' : 'Neck (in)';
+    $('hipLabel').textContent = (cm ? 'Hip (cm)' : 'Hip (in)') + ' — for female estimate';
+    ['waist','neck','hip'].forEach(id=>{
+      $(id).placeholder = cm ? {waist:'76',neck:'33',hip:'97'}[id] : {waist:'30',neck:'13',hip:'38'}[id];
+    });
+  });
+
+  $('genderToggle').addEventListener('click', e=>{
+    const btn = e.target.closest('button'); if(!btn) return;
+    gender = btn.dataset.gender;
+    [...$('genderToggle').children].forEach(b=>b.classList.toggle('active', b===btn));
+    $('hipField').style.display = gender==='male' ? 'none' : 'block';
+  });
+
+  // ---------- Gauge labels (15..40 step 5) ----------
+  (function buildGaugeLabels(){
+    const wrap = $('gaugeLabels');
+    for(let v=15; v<=40; v+=5){
+      const pct = (v-15)/(40-15)*100;
+      const s = document.createElement('span');
+      s.style.left = pct+'%';
+      s.textContent = v;
+      wrap.appendChild(s);
+    }
+  })();
+
+  function categoryOf(bmi){
+    if(bmi < 18.5) return {name:'Underweight', color:'var(--under)', key:'under'};
+    if(bmi < 25) return {name:'Normal range', color:'var(--normal)', key:'normal'};
+    if(bmi < 30) return {name:'Overweight', color:'var(--over)', key:'over'};
+    return {name:'Obese', color:'var(--obese)', key:'obese'};
+  }
+
+  const tips = {
+    under: "You're below the typical range. Focus on nutrient-dense meals and strength work to build steady, healthy weight — a doctor or dietitian can help set a target.",
+    normal: "You're within the typical range for your height. Keep the habits that got you here: regular movement, varied meals, and consistent sleep.",
+    over: "You're above the typical range. Small, sustainable shifts — more daily movement, a modest calorie deficit — tend to work better than drastic changes.",
+    obese: "You're well above the typical range, where health risks rise. Consider speaking with a clinician to build a safe, personalized plan."
+  };
+
+  function round(n, d=1){ const p=Math.pow(10,d); return Math.round(n*p)/p; }
+
+  function getHeightCm(){
+    if(unit==='metric') return parseFloat($('heightCm').value)||0;
+    const ft = parseFloat($('heightFt').value)||0;
+    const inch = parseFloat($('heightIn').value)||0;
+    return (ft*12+inch)*2.54;
+  }
+  function getWeightKg(){
+    if(unit==='metric') return parseFloat($('weightKg').value)||0;
+    return (parseFloat($('weightLb').value)||0)*0.453592;
+  }
+  function toDisplayLen(cm){ // returns {val, unit} for waist/neck/hip inputs already in current unit
+    return cm;
+  }
+
+  $('calcBtn').addEventListener('click', calculate);
+
+  function calculate(){
+    const heightCm = getHeightCm();
+    const weightKg = getWeightKg();
+    const age = parseFloat($('age').value) || 0;
+
+    if(!heightCm || !weightKg || heightCm < 50 || weightKg < 10){
+      $('bmiCatBadge').textContent = 'Please enter a valid height and weight';
+      $('bmiCatBadge').style.background = 'rgba(200,90,66,0.12)';
+      $('bmiCatBadge').style.color = 'var(--obese)';
+      return;
+    }
+
+    const hM = heightCm/100;
+    const bmi = weightKg/(hM*hM);
+    const cat = categoryOf(bmi);
+
+    // ---- headline readout ----
+    $('bmiNum').innerHTML = round(bmi,1) + '<span> kg/m²</span>';
+    $('bmiCatBadge').textContent = cat.name;
+    $('bmiCatBadge').style.background = cat.color.replace('var(','').replace(')','') ? '' : '';
+    $('bmiCatBadge').style.background = `color-mix(in srgb, ${cat.color} 16%, white)`;
+    $('bmiCatBadge').style.color = cat.color;
+
+    // ---- gauge pin ----
+    const clamped = Math.min(40, Math.max(15, bmi));
+    const pct = (clamped-15)/(40-15)*100;
+    $('gaugePin').style.left = pct+'%';
+    $('gaugePin').style.background = cat.color;
+    $('gaugePinVal').textContent = round(bmi,1);
+    $('gaugePinVal').style.background = cat.color;
+
+    // ---- healthy weight range ----
+    const lowKg = 18.5*hM*hM, highKg = 24.9*hM*hM;
+    if(unit==='metric'){
+      $('healthyRange').innerHTML = `${round(lowKg,1)}–${round(highKg,1)} <small>kg</small>`;
+    } else {
+      $('healthyRange').innerHTML = `${round(lowKg/0.453592,1)}–${round(highKg/0.453592,1)} <small>lb</small>`;
+    }
+
+    // ---- BMR (Mifflin-St Jeor) ----
+    let bmr = 10*weightKg + 6.25*heightCm - 5*age + (gender==='male' ? 5 : -161);
+    bmr = Math.max(0, bmr);
+    $('bmrVal').innerHTML = `${Math.round(bmr)} <small>kcal/day</small>`;
+
+    // ---- TDEE ----
+    const activity = parseFloat($('activity').value);
+    const tdee = bmr*activity;
+    $('tdeeVal').innerHTML = `${Math.round(tdee)} <small>kcal/day</small>`;
+
+    // ---- Calorie targets table ----
+    const targets = [
+      {name:'Mild weight loss', note:'≈0.25 kg/week', delta:-250},
+      {name:'Weight loss', note:'≈0.5 kg/week', delta:-500},
+      {name:'Maintain weight', note:'current activity', delta:0},
+      {name:'Weight gain', note:'≈0.5 kg/week', delta:500},
+    ];
+    $('calTable').innerHTML = targets.map(t=>`
+      <div class="cal-row">
+        <div class="name">${t.name}<small>${t.note}</small></div>
+        <div class="kcal">${Math.max(1000,Math.round(tdee+t.delta))} kcal</div>
+      </div>`).join('');
+
+    // ---- Body fat % (US Navy method) ----
+    const waistRaw = parseFloat($('waist').value);
+    const neckRaw = parseFloat($('neck').value);
+    const hipRaw = parseFloat($('hip').value);
+    let bfText = '—';
+    if(waistRaw && neckRaw && (gender==='male' || hipRaw)){
+      const toCm = v => unit==='metric' ? v : v*2.54;
+      const waist = toCm(waistRaw), neck = toCm(neckRaw), hip = toCm(hipRaw||0);
+      let bf;
+      if(gender==='male'){
+        bf = 495/(1.0324 - 0.19077*Math.log10(waist-neck) + 0.15456*Math.log10(heightCm)) - 450;
+      } else {
+        bf = 495/(1.29579 - 0.35004*Math.log10(waist+hip-neck) + 0.22100*Math.log10(heightCm)) - 450;
+      }
+      if(isFinite(bf) && bf>0 && bf<70){
+        bfText = round(bf,1)+'<small> %</small>';
+      } else {
+        bfText = 'Check inputs';
+      }
+    }
+    $('bodyFatVal').innerHTML = bfText;
+
+    // ---- Tip ----
+    $('tipBox').textContent = tips[cat.key];
+
+    $('resultsCard').classList.remove('hidden');
+    $('resultsCard').scrollIntoView({behavior:'smooth', block:'nearest'});
+
+    saveReading(bmi, cat);
+  }
+
+  // ---------- Persistent history via window.storage ----------
+  async function loadHistory(){
+    try{
+      const res = await window.storage.get('bmi-history', false);
+      history = res && res.value ? JSON.parse(res.value) : [];
+    }catch(e){
+      history = [];
+    }
+    renderHistory();
+  }
+
+  async function saveReading(bmi, cat){
+    const entry = {
+      date: new Date().toISOString(),
+      bmi: round(bmi,1),
+      category: cat.name,
+      key: cat.key
+    };
+    history.unshift(entry);
+    history = history.slice(0,30);
+    try{
+      await window.storage.set('bmi-history', JSON.stringify(history), false);
+    }catch(e){ /* keep in memory even if persistence fails */ }
+    renderHistory();
+  }
+
+  function catColorVar(key){
+    return {under:'var(--under)',normal:'var(--normal)',over:'var(--over)',obese:'var(--obese)'}[key] || 'var(--ink-soft)';
+  }
+
+  function renderHistory(){
+    const list = $('historyList');
+    const clearBtn = $('clearHistBtn');
+    if(!history.length){
+      list.innerHTML = '<div class="empty">No readings yet — calculate your BMI to start tracking.</div>';
+      clearBtn.classList.add('hidden');
+      drawSparkline([]);
+      return;
+    }
+    clearBtn.classList.remove('hidden');
+    list.innerHTML = history.map((h,i)=>{
+      const d = new Date(h.date);
+      const dateStr = d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+      return `<div class="hist-row">
+        <div>
+          <span class="v">${h.bmi}</span>
+          <span class="badge" style="background:color-mix(in srgb, ${catColorVar(h.key)} 18%, white); color:${catColorVar(h.key)};">${h.category}</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          <span class="d">${dateStr}</span>
+          <button data-idx="${i}" aria-label="Delete entry" title="Delete">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+    drawSparkline(history.slice(0,12).reverse());
+  }
+
+  $('historyList').addEventListener('click', async e=>{
+    const btn = e.target.closest('button[data-idx]');
+    if(!btn) return;
+    const idx = parseInt(btn.dataset.idx,10);
+    history.splice(idx,1);
+    try{ await window.storage.set('bmi-history', JSON.stringify(history), false); }catch(e){}
+    renderHistory();
+  });
+
+  $('clearHistBtn').addEventListener('click', async ()=>{
+    history = [];
+    try{ await window.storage.delete('bmi-history', false); }catch(e){}
+    renderHistory();
+  });
+
+  function drawSparkline(points){
+    const svg = $('sparkline');
+    if(points.length < 2){ svg.innerHTML=''; return; }
+    const vals = points.map(p=>p.bmi);
+    const min = Math.min(...vals)-1, max = Math.max(...vals)+1;
+    const w = 300, h = 60, pad = 6;
+    const stepX = (w-2*pad)/(points.length-1);
+    const coords = points.map((p,i)=>{
+      const x = pad + i*stepX;
+      const y = h-pad - ((p.bmi-min)/(max-min))*(h-2*pad);
+      return [x,y];
+    });
+    const path = coords.map((c,i)=> (i===0?'M':'L')+c[0].toFixed(1)+','+c[1].toFixed(1)).join(' ');
+    const lastColor = catColorVar(points[points.length-1].key).replace('var(--','').replace(')','');
+    const colorMap = {under:'#4C86B8',normal:'#2F8F6B',over:'#DDA23A',obese:'#C85A42'};
+    const strokeColor = colorMap[points[points.length-1].key] || '#2F6F5E';
+    svg.innerHTML = `
+      <path d="${path}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      ${coords.map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="2.6" fill="${strokeColor}"/>`).join('')}
+    `;
+  }
+
+  loadHistory();
+})();
+</script>
+</body>
+</html>
